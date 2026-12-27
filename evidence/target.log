@@ -1,0 +1,16 @@
+def Problem45.Contract : Prop :=
+¬Problem45.Multi.Claim ∧
+  (∀ (k m : ℕ) (G : Problem45.Multi.Matrix m), Problem45.Multi.EdgeMinimal k G → ∀ (i j : Fin m), G i j ≤ 1) ∧
+    (∀ (k m : ℕ),
+        3 ≤ k →
+          3 * k ≤ m →
+            Problem45.Multi.EdgeMinimal k (Problem45.Multi.unitGraph (Problem45.standard k m)) ∧
+              Problem45.Multi.edgeCount (Problem45.Multi.unitGraph (Problem45.standard k m)) = (2 * k + 1) * (m - k)) ∧
+      ∀ (k : ℕ) (hk : 3 ≤ k),
+        Problem45.Multi.EdgeMinimal k (Problem45.Multi.unitGraph (Problem45.Family.exampleGraph k hk)) ∧
+          Problem45.Multi.edgeCount (Problem45.Multi.unitGraph (Problem45.Family.exampleGraph k hk)) =
+              (2 * k + 1) * (3 * k - k) ∧
+            ¬Problem45.Multi.Iso (Problem45.Multi.unitGraph (Problem45.Family.exampleGraph k hk))
+                (Problem45.Multi.unitGraph (Problem45.standard k (3 * k)))
+Problem45.checked : Problem45.Contract
+'Problem45.checked' depends on axioms: [propext, Classical.choice, Quot.sound]

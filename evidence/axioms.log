@@ -1,0 +1,302 @@
+@[reducible] def Problem45.Graph : ℕ → Type :=
+fun (m : ℕ) => Fin m → Finset (Fin m)
+@[reducible] def Problem45.Vertex : ℕ → Type :=
+fun (m : ℕ) => Fin m ⊕ Fin m
+def Problem45.Adj : {m : ℕ} → Graph m → Vertex m → Vertex m → Prop :=
+fun {m : ℕ} (G : Graph m) (x x_1 : Vertex m) =>
+  match x, x_1 with
+  | Sum.inl i, Sum.inr j => j ∈ G i
+  | Sum.inr j, Sum.inl i => j ∈ G i
+  | x, x_2 => False
+def Problem45.Connected : {m : ℕ} → Graph m → Prop :=
+fun {m : ℕ} (G : Graph m) => ∀ (x y : Vertex m), Relation.ReflTransGen (Adj G) x y
+def Problem45.Isomorphic : {m : ℕ} → Graph m → Graph m → Prop :=
+fun {m : ℕ} (G H : Graph m) => ∃ (f : Equiv.Perm (Vertex m)), ∀ (x y : Vertex m), Adj G x y ↔ Adj H (f x) (f y)
+def Problem45.size : {m : ℕ} → Graph m → ℕ :=
+fun {m : ℕ} (G : Graph m) => ∑ i : Fin m, (G i).card
+def Problem45.delete : {m : ℕ} → Graph m → Fin m → Fin m → Graph m :=
+fun {m : ℕ} (G : Graph m) (i j x : Fin m) => if x = i then (G x).erase j else G x
+def Problem45.Matching : {m k : ℕ} → Graph m → (Fin k → Fin m) → (Fin k → Fin m) → Prop :=
+fun {m k : ℕ} (G : Graph m) (l r : Fin k → Fin m) =>
+  Function.Injective l ∧ Function.Injective r ∧ ∀ (a : Fin k), r a ∈ G (l a)
+def Problem45.Extends : {m k : ℕ} → Graph m → (Fin k → Fin m) → (Fin k → Fin m) → Prop :=
+fun {m k : ℕ} (G : Graph m) (l r : Fin k → Fin m) =>
+  ∃ (f : Fin m → Fin m), Function.Bijective f ∧ (∀ (x : Fin m), f x ∈ G x) ∧ ∀ (a : Fin k), f (l a) = r a
+def Problem45.Extendable : {m : ℕ} → ℕ → Graph m → Prop :=
+fun {m : ℕ} (k : ℕ) (G : Graph m) =>
+  Connected G ∧
+    2 * k + 2 ≤ 2 * m ∧
+      (∃ (l : Fin k → Fin m) (r : Fin k → Fin m), Matching G l r) ∧
+        ∀ (l r : Fin k → Fin m), Matching G l r → Extends G l r
+def Problem45.Minimal : {m : ℕ} → ℕ → Graph m → Prop :=
+fun {m : ℕ} (k : ℕ) (G : Graph m) => Extendable k G ∧ ∀ (i j : Fin m), j ∈ G i → ¬Extendable k (delete G i j)
+def Problem45.standard : ℕ → (m : ℕ) → Graph m :=
+fun (k m : ℕ) (i : Fin m) => {j : Fin m | if ↑i < k then k ≤ ↑j else ↑j < k ∨ j = i}
+def Problem45.Uniqueness : Prop :=
+∀ (k m : ℕ),
+  3 ≤ k →
+    3 * k ≤ m → ∀ (G : Graph m), Problem45.Minimal k G → (size G = (2 * k + 1) * (m - k) ↔ Isomorphic G (standard k m))
+def Problem45.Expansion : {m : ℕ} → ℕ → Graph m → Prop :=
+fun {m : ℕ} (k : ℕ) (G : Graph m) => ∀ (s : Finset (Fin m)), s.Nonempty → min m (s.card + k) ≤ (s.biUnion G).card
+def Problem45.Blocks : {m k : ℕ} → Graph m → (Fin k → Fin m) → (Fin k → Fin m) → Vertex m → Prop :=
+fun {m k : ℕ} (G : Graph m) (l r : Fin k → Fin m) (v : Vertex m) =>
+  match v with
+  | Sum.inl i => (∀ (a : Fin k), l a ≠ i) ∧ ∀ y ∈ G i, ∃ (a : Fin k), r a = y
+  | Sum.inr j => (∀ (a : Fin k), r a ≠ j) ∧ ∀ (x : Fin m), j ∈ G x → ∃ (a : Fin k), l a = x
+def Problem45.nbr : {m : ℕ} → Graph m → Vertex m → Finset (Vertex m) :=
+fun {m : ℕ} (G : Graph m) (x : Vertex m) =>
+  match x with
+  | Sum.inl i => Finset.image Sum.inr (G i)
+  | Sum.inr j => Finset.image Sum.inl {i : Fin m | j ∈ G i}
+def Problem45.step : Fin 9 → Fin 9 :=
+fun (i : Fin 9) => if i = 8 then 2 else i + 1
+def Problem45.ring : Graph 9 :=
+fun (i : Fin 9) => if ↑i < 2 then {2, 3, 4, 5, 6, 7, 8} else {0, 1, i, step i}
+def Problem45.L : Fin 9 → Fin 9 → Fin 3 → Fin 9 :=
+fun (i j : Fin 9) =>
+  if ↑i < 2 then triple (other i) j (back j)
+  else if ↑j < 2 then triple (step i) 0 1 else triple (step i) (step (step i)) 0
+def Problem45.R : Fin 9 → Fin 9 → Fin 3 → Fin 9 :=
+fun (i j : Fin 9) =>
+  if ↑i < 2 then triple (step j) 0 1
+  else if ↑j < 2 then triple (other j) i (step i) else triple 0 1 (if i = j then step i else i)
+def Problem45.endpoint : Fin 9 → Fin 9 → Vertex 9 :=
+fun (i j : Fin 9) => if ↑i < 2 then Sum.inr j else Sum.inl i
+Problem45.extends_of_expansion {m k : ℕ} {G : Graph m} (exp : Expansion k G) {l r : Fin k → Fin m}
+  (h : Matching G l r) : Extends G l r
+'Problem45.extends_of_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.connected_of_hub {m : ℕ} (G : Graph m) (u : Fin m) (hub : ∀ (x : Fin m), ∃ y ∈ G u, y ∈ G x)
+  (cover : ∀ (y : Fin m), ∃ (x : Fin m), y ∈ G x) : Connected G
+'Problem45.connected_of_hub' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.not_extendable_of_block {m k : ℕ} {G : Graph m} {l r : Fin k → Fin m} {v : Vertex m} (hm : Matching G l r)
+  (hb : Blocks G l r v) : ¬Extendable k G
+'Problem45.not_extendable_of_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.mem_nbr {m : ℕ} (G : Graph m) (x y : Vertex m) : y ∈ nbr G x ↔ Adj G x y
+'Problem45.mem_nbr' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.degree_bound {m : ℕ} {G H : Graph m} {d : ℕ} (iso : Isomorphic G H)
+  (bound : ∀ (v : Vertex m), (nbr H v).card ≤ d) (x : Vertex m) : (nbr G x).card ≤ d
+'Problem45.degree_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.size_ring : size ring = 42
+'Problem45.size_ring' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.connected_ring : Connected ring
+'Problem45.connected_ring' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.not_standard : ¬Isomorphic ring (standard 3 9)
+'Problem45.not_standard' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.orbit (x y : Fin 9) : 2 ≤ ↑x → 2 ≤ ↑y → ∃ (i : Fin 7), step^[↑i] x = y
+'Problem45.orbit' depends on axioms: [propext, Quot.sound]
+Problem45.step_low (i : Fin 9) : 2 ≤ ↑i → 2 ≤ ↑(step i)
+'Problem45.step_low' depends on axioms: [propext]
+Problem45.high_row (i j : Fin 9) : ↑i < 2 → 2 ≤ ↑j → j ∈ ring i
+'Problem45.high_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.high_degree (i : Fin 9) : ↑i < 2 → (ring i).card = 7
+'Problem45.high_degree' depends on axioms: [propext, Quot.sound]
+Problem45.low_row (i : Fin 9) (hi : 2 ≤ ↑i) : ring i = {0, 1, i, step i}
+'Problem45.low_row' depends on axioms: [propext, Quot.sound]
+Problem45.small_index (i : Fin 9) : ↑i < 2 → i = 0 ∨ i = 1
+'Problem45.small_index' depends on axioms: [propext]
+Problem45.low_dichotomy (s : Finset (Fin 9)) (hs : s.Nonempty) (low : ∀ x ∈ s, 2 ≤ ↑x) :
+  (∃ i ∈ s, step i ∉ s) ∨ ∀ (y : Fin 9), 2 ≤ ↑y → y ∈ s
+'Problem45.low_dichotomy' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.expansion_ring : Expansion 3 ring
+'Problem45.expansion_ring' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.ring_extendable : Extendable 3 ring
+'Problem45.ring_extendable' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.valid (i j : Fin 9) : j ∈ ring i → Matching (delete ring i j) (L i j) (R i j)
+'Problem45.valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.exhausts (i j : Fin 9) : j ∈ ring i → Blocks (delete ring i j) (L i j) (R i j) (endpoint i j)
+'Problem45.exhausts' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.ring_minimal : Problem45.Minimal 3 ring
+'Problem45.ring_minimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.counterexample :
+  3 ≤ 3 ∧ 3 * 3 ≤ 9 ∧ Problem45.Minimal 3 ring ∧ size ring = (2 * 3 + 1) * (9 - 3) ∧ ¬Isomorphic ring (standard 3 9)
+'Problem45.counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.refutation : ¬Uniqueness
+'Problem45.refutation' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Problem45.triple : Fin 9 → Fin 9 → Fin 9 → Fin 3 → Fin 9 :=
+fun (x y z : Fin 9) (a : Fin 3) =>
+  match ↑a with
+  | 0 => x
+  | 1 => y
+  | x => z
+def Problem45.back : Fin 9 → Fin 9 :=
+fun (i : Fin 9) => if i = 2 then 8 else i - 1
+def Problem45.other : Fin 9 → Fin 9 :=
+fun (i : Fin 9) => if i = 0 then 1 else 0
+@[reducible] def Problem45.Multi.Matrix : ℕ → Type :=
+fun (m : ℕ) => Fin m → Fin m → ℕ
+def Problem45.Multi.support : {m : ℕ} → Multi.Matrix m → Graph m :=
+fun {m : ℕ} (G : Multi.Matrix m) (i : Fin m) => {j : Fin m | 0 < G i j}
+def Problem45.Multi.unitGraph : {m : ℕ} → Graph m → Multi.Matrix m :=
+fun {m : ℕ} (G : Graph m) (i j : Fin m) => if j ∈ G i then 1 else 0
+def Problem45.Multi.edgeCount : {m : ℕ} → Multi.Matrix m → ℕ :=
+fun {m : ℕ} (G : Multi.Matrix m) => ∑ i : Fin m, ∑ j : Fin m, G i j
+def Problem45.Multi.remove : {m : ℕ} → Multi.Matrix m → Fin m → Fin m → Multi.Matrix m :=
+fun {m : ℕ} (G : Multi.Matrix m) (i j x y : Fin m) => if x = i ∧ y = j then G x y - 1 else G x y
+def Problem45.Multi.mult : {m : ℕ} → Multi.Matrix m → Vertex m → Vertex m → ℕ :=
+fun {m : ℕ} (G : Multi.Matrix m) (x x_1 : Vertex m) =>
+  match x, x_1 with
+  | Sum.inl i, Sum.inr j => G i j
+  | Sum.inr j, Sum.inl i => G i j
+  | x, x_2 => 0
+def Problem45.Multi.Iso : {m : ℕ} → Multi.Matrix m → Multi.Matrix m → Prop :=
+fun {m : ℕ} (G H : Multi.Matrix m) =>
+  ∃ (f : Equiv.Perm (Vertex m)), ∀ (x y : Vertex m), Multi.mult G x y = Multi.mult H (f x) (f y)
+def Problem45.Multi.Match : {m k : ℕ} → Multi.Matrix m → (Fin k → Fin m) → (Fin k → Fin m) → (Fin k → ℕ) → Prop :=
+fun {m k : ℕ} (G : Multi.Matrix m) (l r : Fin k → Fin m) (c : Fin k → ℕ) =>
+  Function.Injective l ∧ Function.Injective r ∧ ∀ (a : Fin k), c a < G (l a) (r a)
+def Problem45.Multi.Completion : {m k : ℕ} → Multi.Matrix m → (Fin k → Fin m) → (Fin k → Fin m) → (Fin k → ℕ) → Prop :=
+fun {m k : ℕ} (G : Multi.Matrix m) (l r : Fin k → Fin m) (c : Fin k → ℕ) =>
+  ∃ (f : Fin m → Fin m) (d : Fin m → ℕ),
+    Function.Bijective f ∧ (∀ (i : Fin m), d i < G i (f i)) ∧ ∀ (a : Fin k), f (l a) = r a ∧ d (l a) = c a
+def Problem45.Multi.Good : {m : ℕ} → ℕ → Multi.Matrix m → Prop :=
+fun {m : ℕ} (k : ℕ) (G : Multi.Matrix m) =>
+  Connected (Multi.support G) ∧
+    2 * k + 2 ≤ 2 * m ∧
+      (∃ (l : Fin k → Fin m) (r : Fin k → Fin m) (c : Fin k → ℕ), Multi.Match G l r c) ∧
+        ∀ (l r : Fin k → Fin m) (c : Fin k → ℕ), Multi.Match G l r c → Multi.Completion G l r c
+def Problem45.Multi.EdgeMinimal : {m : ℕ} → ℕ → Multi.Matrix m → Prop :=
+fun {m : ℕ} (k : ℕ) (G : Multi.Matrix m) =>
+  Multi.Good k G ∧ ∀ (i j : Fin m), 0 < G i j → ¬Multi.Good k (Multi.remove G i j)
+def Problem45.Multi.Claim : Prop :=
+∀ (k m : ℕ),
+  3 ≤ k →
+    3 * k ≤ m →
+      ∀ (G : Multi.Matrix m),
+        Multi.EdgeMinimal k G →
+          (Multi.edgeCount G = (2 * k + 1) * (m - k) ↔ Multi.Iso G (Multi.unitGraph (standard k m)))
+Problem45.Multi.mem_support {m : ℕ} (G : Multi.Matrix m) (i j : Fin m) : j ∈ Multi.support G i ↔ 0 < G i j
+'Problem45.Multi.mem_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.Multi.support_unit {m : ℕ} (G : Graph m) : Multi.support (Multi.unitGraph G) = G
+'Problem45.Multi.support_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.Multi.forget {m k : ℕ} {G : Multi.Matrix m} {l r : Fin k → Fin m} {c : Fin k → ℕ} (h : Multi.Match G l r c) :
+  Matching (Multi.support G) l r
+'Problem45.Multi.forget' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.Multi.choose_zero {m k : ℕ} {G : Multi.Matrix m} {l r : Fin k → Fin m} (h : Matching (Multi.support G) l r) :
+  Multi.Match G l r fun (x : Fin k) => 0
+'Problem45.Multi.choose_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.Multi.good_iff {m k : ℕ} (G : Multi.Matrix m) : Multi.Good k G ↔ Extendable k (Multi.support G)
+'Problem45.Multi.good_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.Multi.simple {m k : ℕ} {G : Multi.Matrix m} (h : Multi.EdgeMinimal k G) (i j : Fin m) : G i j ≤ 1
+'Problem45.Multi.simple' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.Multi.support_remove {m : ℕ} (G : Graph m) (i j : Fin m) :
+  Multi.support (Multi.remove (Multi.unitGraph G) i j) = delete G i j
+'Problem45.Multi.support_remove' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.Multi.minimal_unit {m k : ℕ} {G : Graph m} (h : Problem45.Minimal k G) :
+  Multi.EdgeMinimal k (Multi.unitGraph G)
+'Problem45.Multi.minimal_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.Multi.unit_size {m : ℕ} (G : Graph m) : Multi.edgeCount (Multi.unitGraph G) = size G
+'Problem45.Multi.unit_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.Multi.adj_iff {m : ℕ} (G : Multi.Matrix m) (x y : Vertex m) : Adj (Multi.support G) x y ↔ 0 < Multi.mult G x y
+'Problem45.Multi.adj_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.Multi.iso_support {m : ℕ} {G H : Multi.Matrix m} (h : Multi.Iso G H) :
+  Isomorphic (Multi.support G) (Multi.support H)
+'Problem45.Multi.iso_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.Multi.witness :
+  Multi.EdgeMinimal 3 (Multi.unitGraph ring) ∧
+    Multi.edgeCount (Multi.unitGraph ring) = 42 ∧ ¬Multi.Iso (Multi.unitGraph ring) (Multi.unitGraph (standard 3 9))
+'Problem45.Multi.witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.Multi.refutation : ¬Multi.Claim
+'Problem45.Multi.refutation' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure Problem45.Block.Shape {m : ℕ} (k : ℕ) (H : Finset (Fin m)) (G : Graph m) : Prop
+number of parameters: 4
+fields:
+  Problem45.Block.Shape.high : ∀ i ∈ H, G i = Hᶜ
+  Problem45.Block.Shape.low : ∀ i ∉ H, H ⊆ G i ∧ i ∈ G i ∧ (G i).card = k + 1
+constructor:
+  Problem45.Block.Shape.mk {m k : ℕ} {H : Finset (Fin m)} {G : Graph m} (high : ∀ i ∈ H, G i = Hᶜ)
+    (low : ∀ i ∉ H, H ⊆ G i ∧ i ∈ G i ∧ (G i).card = k + 1) : Block.Shape k H G
+def Problem45.Block.flipGraph : {m : ℕ} → Graph m → Graph m :=
+fun {m : ℕ} (G : Graph m) (j : Fin m) => {i : Fin m | j ∈ G i}
+Problem45.Block.mem_flip {m : ℕ} {G : Graph m} (i j : Fin m) : i ∈ Block.flipGraph G j ↔ j ∈ G i
+'Problem45.Block.mem_flip' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.Block.flip_delete {m : ℕ} (G : Graph m) (i j : Fin m) :
+  delete (Block.flipGraph G) j i = Block.flipGraph (delete G i j)
+'Problem45.Block.flip_delete' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.Block.edge_count {m k : ℕ} {G : Graph m} {H : Finset (Fin m)} (shape : Block.Shape k H G) :
+  size G = (H.card + (k + 1)) * (m - H.card)
+'Problem45.Block.edge_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.Block.connected {m k : ℕ} {G : Graph m} {H : Finset (Fin m)} (shape : Block.Shape k H G) (hp : 0 < H.card)
+  (ht : H.card < m) : Connected G
+'Problem45.Block.connected' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.Block.block_low {m k : ℕ} {G : Graph m} {H : Finset (Fin m)} (shape : Block.Shape k H G)
+  (hk : k + 1 ≤ H.card + H.card) (hr : H.card + k + 1 ≤ m) (i j : Fin m) (hi : i ∉ H) (hj : j ∈ G i) :
+  ∃ (l : Fin k → Fin m) (r : Fin k → Fin m), Matching (delete G i j) l r ∧ Blocks (delete G i j) l r (Sum.inl i)
+'Problem45.Block.block_low' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.Block.minimal {m k : ℕ} {G : Graph m} {H : Finset (Fin m)} (shape : Block.Shape k H G)
+  (rev : Block.Shape k H (Block.flipGraph G)) (hk : k + 1 ≤ H.card + H.card) (hr : H.card + k + 1 ≤ m)
+  (exp : Expansion k G) : Problem45.Minimal k G
+'Problem45.Block.minimal' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.Block.expansion {m k : ℕ} {G : Graph m} {H : Finset (Fin m)} (shape : Block.Shape k H G) (hk : k ≤ H.card + 1)
+  (hr : H.card + k ≤ m - H.card)
+  (out : H.card < k → ∀ (s : Finset (Fin m)), s.Nonempty → s ⊆ Hᶜ → s ≠ Hᶜ → ∃ i ∈ s, ∃ j ∈ G i, j ∉ H ∪ s) :
+  Expansion k G
+'Problem45.Block.expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Problem45.Block.highs : (m : ℕ) → ℕ → Finset (Fin m) :=
+fun (m t : ℕ) => {i : Fin m | ↑i < t}
+Problem45.Block.mem_highs {m t : ℕ} {i : Fin m} : i ∈ Block.highs m t ↔ ↑i < t
+'Problem45.Block.mem_highs' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.Block.high_count {m t : ℕ} (h : t ≤ m) : (Block.highs m t).card = t
+'Problem45.Block.high_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.Block.standard_shape {m k : ℕ} (hm : k ≤ m) : Block.Shape k (Block.highs m k) (standard k m)
+'Problem45.Block.standard_shape' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.Block.standard_flip (k m : ℕ) : Block.flipGraph (standard k m) = standard k m
+'Problem45.Block.standard_flip' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.Block.standard_good {m k : ℕ} (hk : 3 ≤ k) (hm : 3 * k ≤ m) :
+  Problem45.Minimal k (standard k m) ∧ size (standard k m) = (2 * k + 1) * (m - k)
+'Problem45.Block.standard_good' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.Block.standard_bound {m k : ℕ} (hk : 3 ≤ k) (hm : 3 * k ≤ m) (v : Vertex m) :
+  (nbr (standard k m) v).card ≤ m - k
+'Problem45.Block.standard_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Problem45.Family.forward : {m t : ℕ} → t + 1 < m → Fin m → Fin m :=
+fun {m t : ℕ} (h : t + 1 < m) (i : Fin m) => if hi : ↑i + 1 < m then ⟨↑i + 1, hi⟩ else ⟨t, ⋯⟩
+def Problem45.Family.backward : {m t : ℕ} → t + 1 < m → Fin m → Fin m :=
+fun {m t : ℕ} (h : t + 1 < m) (i : Fin m) => if t < ↑i then ⟨↑i - 1, ⋯⟩ else ⟨m - 1, ⋯⟩
+def Problem45.Family.join : {m : ℕ} → ℕ → (Fin m → Fin m) → Graph m :=
+fun {m : ℕ} (t : ℕ) (p : Fin m → Fin m) (i : Fin m) =>
+  if i ∈ Block.highs m t then (Block.highs m t)ᶜ else insert (p i) (insert i (Block.highs m t))
+Problem45.Family.shape {m t : ℕ} (lt : t + 1 < m) (p : Fin m → Fin m)
+  (move : ∀ (i : Fin m), t ≤ ↑i → t ≤ ↑(p i) ∧ p i ≠ i) : Block.Shape (t + 1) (Block.highs m t) (Family.join t p)
+'Problem45.Family.shape' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.Family.moves {m t : ℕ} (h : t + 1 < m) (i : Fin m) (hi : t ≤ ↑i) :
+  t ≤ ↑(Family.forward h i) ∧ Family.forward h i ≠ i
+'Problem45.Family.moves' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.Family.back_moves {m t : ℕ} (h : t + 1 < m) (i : Fin m) (hi : t ≤ ↑i) :
+  t ≤ ↑(Family.backward h i) ∧ Family.backward h i ≠ i
+'Problem45.Family.back_moves' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.Family.inverse {m t : ℕ} (h : t + 1 < m) (x y : Fin m) (hx : t ≤ ↑x) (hy : t ≤ ↑y) :
+  y = Family.forward h x ↔ x = Family.backward h y
+'Problem45.Family.inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.Family.reversed {m t : ℕ} (h : t + 1 < m) :
+  Block.flipGraph (Family.join t (Family.forward h)) = Family.join t (Family.backward h)
+'Problem45.Family.reversed' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.Family.closed_all {m t : ℕ} (h : t + 1 < m) (s : Finset (Fin m)) (hs : s.Nonempty)
+  (ss : s ⊆ (Block.highs m t)ᶜ) (cl : ∀ i ∈ s, Family.forward h i ∈ s) : s = (Block.highs m t)ᶜ
+'Problem45.Family.closed_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.Family.expands {m t : ℕ} (h : t + 1 < m) (hm : 3 * (t + 1) ≤ m) :
+  Expansion (t + 1) (Family.join t (Family.forward h))
+'Problem45.Family.expands' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Problem45.Family.exampleGraph : (k : ℕ) → 3 ≤ k → Graph (3 * k) :=
+fun (k : ℕ) (hk : 3 ≤ k) => Family.join (k - 1) (Family.forward ⋯)
+Problem45.Family.boundary {k : ℕ} (hk : 3 ≤ k) :
+  Problem45.Minimal k (Family.exampleGraph k hk) ∧
+    size (Family.exampleGraph k hk) = (2 * k + 1) * (3 * k - k) ∧
+      ¬Isomorphic (Family.exampleGraph k hk) (standard k (3 * k))
+'Problem45.Family.boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.Family.agrees : Family.exampleGraph 3 ⋯ = ring
+'Problem45.Family.agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.Family.multigraph_boundary {k : ℕ} (hk : 3 ≤ k) :
+  Multi.EdgeMinimal k (Multi.unitGraph (Family.exampleGraph k hk)) ∧
+    Multi.edgeCount (Multi.unitGraph (Family.exampleGraph k hk)) = (2 * k + 1) * (3 * k - k) ∧
+      ¬Multi.Iso (Multi.unitGraph (Family.exampleGraph k hk)) (Multi.unitGraph (standard k (3 * k)))
+'Problem45.Family.multigraph_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.Family.multigraph_standard {m k : ℕ} (hk : 3 ≤ k) (hm : 3 * k ≤ m) :
+  Multi.EdgeMinimal k (Multi.unitGraph (standard k m)) ∧
+    Multi.edgeCount (Multi.unitGraph (standard k m)) = (2 * k + 1) * (m - k)
+'Problem45.Family.multigraph_standard' depends on axioms: [propext, Classical.choice, Quot.sound]
+Problem45.Family.every_k {k : ℕ} (hk : 3 ≤ k) :
+  ¬∀ (m : ℕ),
+      3 * k ≤ m →
+        ∀ (G : Multi.Matrix m),
+          Multi.EdgeMinimal k G →
+            (Multi.edgeCount G = (2 * k + 1) * (m - k) ↔ Multi.Iso G (Multi.unitGraph (standard k m)))
+'Problem45.Family.every_k' depends on axioms: [propext, Classical.choice, Quot.sound]

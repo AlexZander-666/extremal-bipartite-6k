@@ -1,0 +1,64 @@
+figure1 triples 5930 PM 720 extension failures 0 single-edge failures 42 expansion defects A,B [[], []]
+cycle14 triples 5782 PM 784 extension failures 0 single-edge failures 42 expansion defects A,B [[], []]
+cycle6+cycle8 triples 5782 PM 784 extension failures 240 single-edge failures 42 expansion defects A,B [[(28, 31), (480, 483)], [(28, 31), (480, 483)]]
+PASS
+
+fresh clean-dw0dbu9c
+lean-version 0 0.038
+lake-version 0 0.031
+lake-build 0 7.971
+axioms 0 0.791
+audited 60 theorems ['Classical.choice', 'Quot.sound', 'propext']
+replay-Graph45 0 1.293
+replay-Cycle45 0 1.442
+replay-Delete45 0 1.582
+replay-Multi45 0 1.28
+replay-Blocks45 0 1.423
+replay-Standard45 0 1.388
+replay-Family45 0 1.436
+children: user 9.25 sys 9.393 max KiB 1556044
+PASS clean-dw0dbu9c
+
+replaying Contract45
+replaying Audit45
+def Problem45.Contract : Prop :=
+¬Problem45.Multi.Claim ∧
+  (∀ (k m : ℕ) (G : Problem45.Multi.Matrix m), Problem45.Multi.EdgeMinimal k G → ∀ (i j : Fin m), G i j ≤ 1) ∧
+    (∀ (k m : ℕ),
+        3 ≤ k →
+          3 * k ≤ m →
+            Problem45.Multi.EdgeMinimal k (Problem45.Multi.unitGraph (Problem45.standard k m)) ∧
+              Problem45.Multi.edgeCount (Problem45.Multi.unitGraph (Problem45.standard k m)) = (2 * k + 1) * (m - k)) ∧
+      ∀ (k : ℕ) (hk : 3 ≤ k),
+        Problem45.Multi.EdgeMinimal k (Problem45.Multi.unitGraph (Problem45.Family.exampleGraph k hk)) ∧
+          Problem45.Multi.edgeCount (Problem45.Multi.unitGraph (Problem45.Family.exampleGraph k hk)) =
+              (2 * k + 1) * (3 * k - k) ∧
+            ¬Problem45.Multi.Iso (Problem45.Multi.unitGraph (Problem45.Family.exampleGraph k hk))
+                (Problem45.Multi.unitGraph (Problem45.standard k (3 * k)))
+Problem45.checked : Problem45.Contract
+'Problem45.checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+controls control-wezd092t build clean-dw0dbu9c
+Positive 0 
+SplitCycle 1 SplitCycle.lean:7:48: error: Tactic `decide` proved that the proposition
+  6 ≤ #(S.biUnion splitGraph)
+is false
+BadSign 1 BadSign.lean:7:45: error: Tactic `decide` proved that the proposition
+  size (standard 3 9) = 4 * 12 + 6
+is false
+DroppedEdge 1 DroppedEdge.lean:7:44: error: Tactic `decide` proved that the proposition
+  size (delete ring 2 2) = 42
+is false
+BadDegree 1 BadDegree.lean:7:45: error: Tactic `decide` proved that the proposition
+  #(nbr ring (Sum.inl 0)) ≤ 6
+is false
+REJECT external
+REJECT truncated
+REJECT missing
+REJECT duplicate
+REJECT invalid_matching
+REJECT missing_edge
+REJECT false_total
+PASS
+
+VERIFIED clean-dw0dbu9c

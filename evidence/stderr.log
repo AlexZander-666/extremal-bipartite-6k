@@ -1,0 +1,3 @@
+figure1 degree counts {4: 12, 6: 6} edges 42 triples 5930 perfect 720 uncovered 0 forced edges 42 example failure None
+cycle14 degree counts {4: 14, 7: 4} edges 42 triples 5782 perfect 784 uncovered 0 forced edges 42 example failure None
+cycle6+cycle8 degree counts {4: 14, 7: 4} edges 42 triples 5782 perfect 784 uncovered 240 forced edges 42 example failure ((0, 2), (1, 3), (5, 0))

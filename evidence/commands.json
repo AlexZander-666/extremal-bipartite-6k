@@ -1,0 +1,114 @@
+[
+  {
+    "command": [
+      "lean",
+      "--version"
+    ],
+    "log": "lean-version.log",
+    "returncode": 0,
+    "wall_s": 0.038
+  },
+  {
+    "command": [
+      "lake",
+      "--version"
+    ],
+    "log": "lake-version.log",
+    "returncode": 0,
+    "wall_s": 0.031
+  },
+  {
+    "command": [
+      "lake",
+      "--no-cache",
+      "--no-ansi",
+      "--wfail",
+      "build"
+    ],
+    "log": "lake-build.log",
+    "returncode": 0,
+    "wall_s": 7.971
+  },
+  {
+    "command": [
+      "lean",
+      "-j1",
+      "-M",
+      "1800",
+      "Audit45.lean"
+    ],
+    "log": "axioms.log",
+    "returncode": 0,
+    "wall_s": 0.791
+  },
+  {
+    "command": [
+      "leanchecker",
+      "--verbose",
+      "Graph45"
+    ],
+    "log": "replay-Graph45.log",
+    "returncode": 0,
+    "wall_s": 1.293
+  },
+  {
+    "command": [
+      "leanchecker",
+      "--verbose",
+      "Cycle45"
+    ],
+    "log": "replay-Cycle45.log",
+    "returncode": 0,
+    "wall_s": 1.442
+  },
+  {
+    "command": [
+      "leanchecker",
+      "--verbose",
+      "Delete45"
+    ],
+    "log": "replay-Delete45.log",
+    "returncode": 0,
+    "wall_s": 1.582
+  },
+  {
+    "command": [
+      "leanchecker",
+      "--verbose",
+      "Multi45"
+    ],
+    "log": "replay-Multi45.log",
+    "returncode": 0,
+    "wall_s": 1.28
+  },
+  {
+    "command": [
+      "leanchecker",
+      "--verbose",
+      "Blocks45"
+    ],
+    "log": "replay-Blocks45.log",
+    "returncode": 0,
+    "wall_s": 1.423
+  },
+  {
+    "command": [
+      "leanchecker",
+      "--verbose",
+      "Standard45"
+    ],
+    "log": "replay-Standard45.log",
+    "returncode": 0,
+    "wall_s": 1.388
+  },
+  {
+    "command": [
+      "leanchecker",
+      "--verbose",
+      "Family45"
+    ],
+    "log": "replay-Family45.log",
+    "returncode": 0,
+    "wall_s": 1.436
+  }
+]

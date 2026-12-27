@@ -1,0 +1,83 @@
+{
+  "arch": "aarch64",
+  "build_log_sha256": "a0118ff8ba4f556376f9bbb245ece09d0f28e4de45623699af30c0d8736eaa6f",
+  "claims": [
+    {
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "canonical_declaration": "Problem45.Contract",
+      "claim_id": "extremal-bipartite-6k",
+      "lean_file": "formal/Contract45.lean",
+      "natural_statement": "For all integers k >= 3 and m >= 3k the standard graph is minimal k-extendable with (2k+1)(m-k) edges. At m=3k the stated cycle construction has these properties and is not isomorphic to it, disproving universal uniqueness. Edge-minimal extendable bipartite multigraphs are simple.",
+      "proof_declaration": "Problem45.checked",
+      "statement_hash": "d80ec6401a87c35203a255a83dca2b16cc9fcbe141329d3e02f84b65bb7503a4"
+    }
+  ],
+  "clean_build": true,
+  "command": "python3 -IB check.py",
+  "dependency_cache": "Pinned external packages only",
+  "dependency_commits": {
+    "Cli": "6130a47896ce867c6a4a55373441e59e565bad0f",
+    "LeanSearchClient": "5f4d51b81cbd3f6b32b156bfad9056621a040404",
+    "Qq": "92c15be17b7caf78c2ad767ec40f89052d908d81",
+    "aesop": "3448c0bcc5ce01b2d1546e483ec3620e32df3d0e",
+    "batteries": "4488d40d070b9700d4d5a6aa342f0d40c31b2a2d",
+    "importGraph": "16f02aa7642864af59f1ff0e384a015994db9118",
+    "mathlib": "0df444a360eaa60ab8c11dca51a86af692955474",
+    "plausible": "b7eb3304aeae834b12dda98993a37f6a41f6f0bb",
+    "proofwidgets": "4be2e3d5087eeb272cf5a8853b8f9dd025ef5957"
+  },
+  "exit_code": 0,
+  "external_computational_certificate": {
+    "depends_on_external_certificate": false,
+    "status": "PASS"
+  },
+  "host": "spark-8f40",
+  "kernel_log": "evidence/kernel.log",
+  "kernel_log_sha256": "2b12f38bedd574cb99b8963ed47edf01a8d6a252d52a18bec88880c6d09c1bbf",
+  "local_replay_modules": [
+    "Audit45",
+    "Blocks45",
+    "Contract45",
+    "Cycle45",
+    "Delete45",
+    "Family45",
+    "Graph45",
+    "Multi45",
+    "Standard45"
+  ],
+  "project_module_count": 9,
+  "project_source_sha256": {
+    "CITATION.cff": "9a76f78603f9413612b9161c955f42260924ccce5935f8dc47e7cc9e772d72ce",
+    "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "README.md": "915f70a047ac18a5a7ab2361543a13a9e34ad20ed3d1979c5a4190c45a3270de",
+    "certificate.json": "11b9f64f423a0077eabb35d02d865ec8826d48725c84cf99e62abc1d8cbcf39d",
+    "check.py": "0414ace73c249289cd7a871ecdfbd80f74011be1fc417497ea603cf28d7085e3",
+    "formal/Audit45.lean": "88f5c3abd873b8fe823f4bb31bae40eee26c92160206013098f25e9272912d71",
+    "formal/Blocks45.lean": "7af530cfe91f5b30cbe5eb5af80ddf7d731d5397547eba183bf0ff8382985858",
+    "formal/Contract45.lean": "660d2763f82dedffce684fcbf4208847541a41c0ea47b1967b00a08f3f0627a0",
+    "formal/Cycle45.lean": "86fb00c56e2a155a7913f059b8c95c4fe1dfe80f1f152d59c1e1fd47e26391d2",
+    "formal/Delete45.lean": "a2417d1b345eca6755d7acebf4dd4523019cf6f9b7946c763b09b17220d24a2f",
+    "formal/Family45.lean": "d6cf9e835a4f033438460eb7b9457fb9547465c89059e3c8cbb9d2a7bca66399",
+    "formal/Graph45.lean": "67e7f6660e3f78306ab715afcd7d645c53e49baf94de18d482a4d83187ebf926",
+    "formal/Multi45.lean": "8bf45dab776817fbb379877863bc72bc97860c51081d77561a6cf19a67ba4541",
+    "formal/Standard45.lean": "41943d3b5e82288b2df5df465dce1773eb32c898057c2e042c8107d627aa3c08",
+    "formal/controls.py": "de17173512513f7869b3ae2ebc6954dc1028e71e8292cff3a064944930c3dcb5",
+    "formal/lake-manifest.json": "1e8fb6676e00896b1c8c81a7e6a31ca44802b30453d4dff57cb9bd4d218eb075",
+    "formal/lakefile.offline.toml": "b826077e171780f10e88d4d7ff53b16b71a675547ec8c474656947b996a84418",
+    "formal/lakefile.toml": "a393b37cccf590aa45b40bee6b20c54d0d6681489a2eb747e90f276a53efd219",
+    "formal/lean-toolchain": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71",
+    "formal/rebuild.py": "a0e33c3b67eb0f9bb224156aeb77e3dceb355d79e1b209f185a21d616fcf0b82",
+    "paper/note.pdf": "b5c726fa3f33bbb18d3929df65cb28047fd0b44acb5d1b420f642196730036b4",
+    "paper/note.tex": "665c2e771b595e7fc56e053335c88212f28b3acccd07e3f7d1f1f75d4f9d8beb",
+    "replay.py": "9126aba45951b010078a25975339690144032c007da525c42670e5933fdc8a0c",
+    "verify.py": "f23db56d5a79aee142d8423429e82153c4ace1c886a21f989ce9719cd9c41003"
+  },
+  "python": "3.12.3",
+  "schema": "spark-local-lean-v1",
+  "source_commit": "25ab9711cbfcec82bf84d1959440f2fc8c8d1890",
+  "source_repo": "AlexZander-666/extremal-bipartite-6k"
+}
