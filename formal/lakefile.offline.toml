@@ -1,0 +1,8 @@
+name = "problem45"
+version = "1.0.0"
+defaultTargets = ["Problem45"]
+moreLeanArgs = ["-j1", "-M", "1800"]
+
+[[lean_lib]]
+name = "Problem45"
+roots = ["Graph45", "Cycle45", "Delete45", "Multi45", "Blocks45", "Standard45", "Family45"]

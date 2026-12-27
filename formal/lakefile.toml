@@ -1,0 +1,14 @@
+name = "problem45"
+version = "1.0.0"
+defaultTargets = ["Problem45"]
+moreLeanArgs = ["-j1", "-M", "1800"]
+
+[[lean_lib]]
+name = "Problem45"
+roots = ["Graph45", "Cycle45", "Delete45", "Multi45", "Blocks45", "Standard45", "Family45"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "0df444a360eaa60ab8c11dca51a86af692955474"
